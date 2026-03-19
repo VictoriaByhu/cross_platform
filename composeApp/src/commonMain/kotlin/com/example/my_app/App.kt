@@ -13,16 +13,22 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.sp
 import org.jetbrains.compose.resources.painterResource
 
-import my_app.composeapp.generated.resources.Res
-import my_app.composeapp.generated.resources.compose_multiplatform
+import com.example.my_app.ui.theme.AppTheme
+import my_app.composeapp.generated.resources.*
+
+import my_app.composeapp.generated.resources.audiowide_regular
+import org.jetbrains.compose.resources.Font
 
 @Composable
 @Preview
 fun App() {
-    MaterialTheme {
+    AppTheme {
         var showContent by remember { mutableStateOf(false) }
         Column(
             modifier = Modifier
@@ -35,15 +41,28 @@ fun App() {
                 Text("Click me!")
             }
             AnimatedVisibility(showContent) {
-                val greeting = remember { Greeting().greet() }
+                val currentTime = remember { TimeZoneHelperImpl().currentTime() }
                 Column(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     Image(painterResource(Res.drawable.compose_multiplatform), null)
-                    Text("Compose: $greeting")
+                    Text(
+                        text = "Current time: $currentTime",
+                        style = TextStyle(
+                            fontSize = 28.sp,
+                            fontFamily = FontFamily(
+                                Font(Res.font.audiowide_regular)
+                            ),
+                        )
+                    )
                 }
             }
         }
     }
+}
+
+@Composable
+fun AppTheme(content: @Composable () -> Unit) {
+    TODO("Not yet implemented")
 }
