@@ -1,0 +1,14 @@
+<resources>
+    <string name="main">Main</string>
+    <string name="buttons">Buttons</string>
+    <string name="checkboxes">Checkboxes</string>
+    <string name="chips">Chips</string>
+    <string name="datepicker_dialog">Datepicker dialog</string>
+    <string name="dialog">Dialog</string>
+    <string name="divider">Divider</string>
+    <string name="progress_bar">Progress bar</string>
+    <string name="radio_buttons">Radio buttons</string>
+    <string name="switch_component">Switch</string>
+    <string name="timepicker_dialog">Timepicker dialog</string>
+    <string name="back">Back</string>
+</resources>
