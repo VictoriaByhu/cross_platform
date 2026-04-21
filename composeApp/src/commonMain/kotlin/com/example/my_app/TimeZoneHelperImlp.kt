@@ -11,11 +11,33 @@ import kotlin.math.min
 import kotlin.time.Clock
 import kotlin.time.Instant
 
+
 class TimeZoneHelperImpl : TimeZoneHelper {
 
     override fun getTimeZoneStrings(): List<String> {
-        return TimeZone.availableZoneIds.sorted()
+        return try {
+            val zones = TimeZone.availableZoneIds.toList()
+            // Якщо система нічого не повернула, даємо список вручну
+            if (zones.isEmpty()) {
+                listOf(
+                    "UTC",
+                    "Europe/Kyiv",
+                    "Europe/London",
+                    "Europe/Paris",
+                    "America/New_York",
+                    "America/Los_Angeles",
+                    "Asia/Tokyo",
+                    "Australia/Sydney"
+                ).sorted()
+            } else {
+                zones.sorted()
+            }
+        } catch (e: Exception) {
+            listOf("UTC", "Europe/Kyiv")
+        }
     }
+
+
 
     override fun currentTime(): String {
         val currentMoment: Instant = Clock.System.now()
@@ -25,32 +47,52 @@ class TimeZoneHelperImpl : TimeZoneHelper {
     }
 
     override fun currentTimeZone(): String {
-        val currentTimeZone = TimeZone.currentSystemDefault()
-        return currentTimeZone.toString()
+        return try {
+            TimeZone.currentSystemDefault().id
+        } catch (e: Exception) {
+            "Europe/Kyiv"
+        }
     }
 
     override fun hoursFromTimeZone(otherTimeZoneId: String): Double {
-        val currentTimeZone = TimeZone.currentSystemDefault()
+        val currentTimeZone = try {
+            TimeZone.currentSystemDefault()
+        } catch (e: Exception) {
+            TimeZone.of("Europe/Kyiv")
+        }
         val currentUTCInstant: Instant = Clock.System.now()
-        val otherTimeZone = TimeZone.of(otherTimeZoneId)
+        val otherTimeZone = try {
+            TimeZone.of(otherTimeZoneId)
+        } catch (e: Exception) {
+            TimeZone.UTC
+        }
+
         val currentDateTime: LocalDateTime = currentUTCInstant.toLocalDateTime(currentTimeZone)
         val currentOtherDateTime: LocalDateTime = currentUTCInstant.toLocalDateTime(otherTimeZone)
         return abs((currentDateTime.hour - currentOtherDateTime.hour) * 1.0)
     }
 
     override fun getTime(timezoneId: String): String {
-        val timezone = TimeZone.of(timezoneId)
-        val currentMoment: Instant = Clock.System.now()
-        val dateTime: LocalDateTime = currentMoment.toLocalDateTime(timezone)
-        return formatDateTime(dateTime)
+        return try {
+            val timezone = TimeZone.of(timezoneId)
+            val currentMoment: Instant = Clock.System.now() // Тепер це має підсвічуватись правильно
+            val dateTime: LocalDateTime = currentMoment.toLocalDateTime(timezone)
+            formatDateTime(dateTime)
+        } catch (e: Exception) {
+            "Error Time"
+        }
     }
 
     override fun getDate(timezoneId: String): String {
-        val timezone = TimeZone.of(timezoneId)
-        val currentMoment: Instant = Clock.System.now()
-        val dateTime: LocalDateTime = currentMoment.toLocalDateTime(timezone)
-        return "${dateTime.dayOfWeek.name.lowercase().replaceFirstChar { it.uppercase() }}, " +
-                "${dateTime.month.name.lowercase().replaceFirstChar { it.uppercase() }} ${dateTime.date.dayOfMonth}"
+        return try {
+            val timezone = TimeZone.of(timezoneId)
+            val currentMoment: Instant = Clock.System.now()
+            val dateTime: LocalDateTime = currentMoment.toLocalDateTime(timezone)
+            "${dateTime.dayOfWeek.name.lowercase().replaceFirstChar { it.uppercase() }}, " +
+                    "${dateTime.month.name.lowercase().replaceFirstChar { it.uppercase() }} ${dateTime.date.dayOfMonth}"
+        } catch (e: Exception) {
+            "Unknown Date"
+        }
     }
 
     override fun search(
@@ -60,14 +102,28 @@ class TimeZoneHelperImpl : TimeZoneHelper {
     ): List<Int> {
         val goodHours = mutableListOf<Int>()
         val timeRange = IntRange(max(0, startHour), min(23, endHour))
-        val currentTimeZone = TimeZone.currentSystemDefault()
+
+        // Захищаємо отримання поточної зони
+        val currentTimeZone = try {
+            TimeZone.currentSystemDefault()
+        } catch (e: Exception) {
+            TimeZone.UTC
+        }
+
         for (hour in timeRange) {
             var isGoodHour = false
             for (zone in timezoneStrings) {
-                val timezone = TimeZone.of(zone)
+                // Захищаємо створення TimeZone.of(zone)
+                val timezone = try {
+                    TimeZone.of(zone)
+                } catch (e: Exception) {
+                    continue // Пропускаємо невідому зону і йдемо далі
+                }
+
                 if (timezone == currentTimeZone) {
                     continue
                 }
+
                 if (!isValid(
                         timeRange = timeRange,
                         hour = hour,
@@ -75,11 +131,9 @@ class TimeZoneHelperImpl : TimeZoneHelper {
                         otherTimeZone = timezone
                     )
                 ) {
-                    Logger.d("Hour $hour is not valid for time range")
                     isGoodHour = false
                     break
                 } else {
-                    Logger.d("Hour $hour is Valid for time range")
                     isGoodHour = true
                 }
             }

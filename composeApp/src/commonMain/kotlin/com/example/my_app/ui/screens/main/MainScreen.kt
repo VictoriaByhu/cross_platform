@@ -53,7 +53,7 @@ fun MainScreen(
                 Text(stringResource(Res.string.buttons))
             }
 
-            // Інші кнопки залишаються без змін
+
             Button(
                 modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
                 onClick = { onCheckboxesClicked() }

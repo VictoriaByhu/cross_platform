@@ -66,7 +66,13 @@ fun AppBar(
     modifier: Modifier = Modifier
 ) {
     TopAppBar(
-        title = { Text(stringResource(currentScreen.title)) },
+        title = {
+            if (currentScreen == AppScreen.Main) {
+                Text("UI examples")
+            } else {
+                Text(stringResource(currentScreen.title))
+            }
+        },
         modifier = modifier,
         navigationIcon = {
             if (canNavigateBack) {
@@ -81,7 +87,10 @@ fun AppBar(
 }
 
 @Composable
-fun AppNavigation(onBack: () -> Unit) {
+fun AppNavigation(
+    onBack: () -> Unit,
+    showBackButton: Boolean = true
+) {
     val navController: NavHostController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentScreen = AppScreen.valueOf(
@@ -100,11 +109,13 @@ fun AppNavigation(onBack: () -> Unit) {
             SnackbarHost(hostState = snackbarHostState)
         },
         bottomBar = {
-            Button(
-                onClick = onBack, // Викликаємо команду повернення
-                modifier = Modifier.fillMaxWidth().padding(16.dp)
-            ) {
-                Text("⬅ Back")
+            if (showBackButton) {
+                Button(
+                    onClick = onBack,
+                    modifier = Modifier.fillMaxWidth().padding(16.dp)
+                ) {
+                    Text("⬅ Back")
+                }
             }
         }
     ) { innerPadding ->

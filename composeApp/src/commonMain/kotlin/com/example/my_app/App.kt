@@ -7,25 +7,31 @@ import com.example.my_app.ui.screens.timePlanner.TimePlannerScreen
 import com.example.my_app.ui.theme.AppTheme
 
 @Composable
-@Preview
-fun App() {
-    var showNavigationHub by remember { mutableStateOf(false) }
+fun App(
+    onOpenNewWindow: ((Boolean) -> Unit)? = null,
+    startWithNavigation: Boolean = false
+) {
+    var showNavigationHub by remember(startWithNavigation) { mutableStateOf(startWithNavigation) }
+
     AppTheme {
         if (!showNavigationHub) {
-            // Показуємо ваш новий екран як головний
             TimePlannerScreen(
-                onOpenMainNavigation = { showNavigationHub = true }
+                onOpenMainNavigation = {
+                    if (onOpenNewWindow != null) {
+                        onOpenNewWindow(true)
+                    } else {
+                        showNavigationHub = true
+                    }
+                }
             )
         } else {
-            // Коли натиснули кнопку — показуємо старий хаб навігації
             AppNavigation(
-                onBack = { showNavigationHub = false } // Закрити меню і повернутися назад
+                onBack = {
+                    showNavigationHub = false
+                    onOpenNewWindow?.invoke(false)
+                },
+                showBackButton = !startWithNavigation
             )
         }
     }
-}
-
-@Composable
-fun AppTheme(content: @Composable () -> Unit) {
-    TODO("Not yet implemented")
 }

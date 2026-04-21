@@ -6,6 +6,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.AddCircle
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.List
 import androidx.compose.material.icons.filled.Menu
@@ -19,20 +20,18 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.my_app.TimeZoneHelper
 import com.example.my_app.TimeZoneHelperImpl
+import com.example.my_app.ui.components.PlatformDialog
 
 // ==========================================
 // home screen with navigation
 // ==========================================
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun TimePlannerScreen(onOpenMainNavigation: () -> Unit) {
-    // Initializing our helper class
+fun TimePlannerScreen(
+    onOpenMainNavigation: () -> Unit
+) {
     val helper = remember { TimeZoneHelperImpl() }
-
-    // Status for the list of selected time zones
     val selectedZones = remember { mutableStateListOf<String>() }
-
-    // State for switching between tabs (0 - Zones, 1 - Meeting)
     var currentTab by remember { mutableIntStateOf(0) }
 
     Scaffold(
@@ -40,7 +39,6 @@ fun TimePlannerScreen(onOpenMainNavigation: () -> Unit) {
             CenterAlignedTopAppBar(
                 title = { Text("Світовий час") },
                 actions = {
-                    // Кнопка переходу до списку лабораторних
                     IconButton(onClick = onOpenMainNavigation) {
                         Icon(Icons.Default.Menu, contentDescription = "Всі модулі")
                     }
@@ -103,7 +101,6 @@ fun TimeZonesPage(helper: TimeZoneHelper, selectedZones: MutableList<String>) {
 
             Text("Selected time zones:", fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 8.dp))
 
-            // Список вибраних зон
             if (selectedZones.isEmpty()) {
                 Text("The list is empty. Press + to add.", color = MaterialTheme.colorScheme.secondary)
             } else {
@@ -220,11 +217,13 @@ fun HourPicker(label: String, selectedHour: Int, onHourSelected: (Int) -> Unit) 
 fun AddZoneDialog(helper: TimeZoneHelper, onDismiss: () -> Unit, onZoneSelected: (String) -> Unit) {
     val allZones = remember { helper.getTimeZoneStrings() }
 
-    AlertDialog(
+    PlatformDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Choose time zone") },
-        text = {
-            LazyColumn {
+        title = "Choose time zone"
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            // Список зон
+            LazyColumn(modifier = Modifier.weight(1f, fill = false)) {
                 items(allZones) { zone ->
                     Text(
                         text = zone,
@@ -235,29 +234,36 @@ fun AddZoneDialog(helper: TimeZoneHelper, onDismiss: () -> Unit, onZoneSelected:
                     )
                 }
             }
-        },
-        confirmButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                TextButton(onClick = onDismiss) { Text("Cancel") }
+            }
         }
-    )
+    }
 }
 
 // search results dialog
 @Composable
 fun ResultDialog(results: List<Int>, onDismiss: () -> Unit) {
-    AlertDialog(
+    PlatformDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Search results") },
-        text = {
+        title = "Search results"
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
             if (results.isEmpty()) {
                 Text("Unfortunately, there is no convenient time for all selected zones in the specified interval.")
             } else {
                 val timesString = results.joinToString(", ") { if (it < 10) "0$it:00" else "$it:00" }
                 Text("Convinient time for a meeting:\n\n$timesString")
             }
-        },
-        confirmButton = {
-            Button(onClick = onDismiss) { Text("ОК") }
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                Button(onClick = onDismiss) { Text("ОК") }
+            }
         }
-    )
+    }
 }

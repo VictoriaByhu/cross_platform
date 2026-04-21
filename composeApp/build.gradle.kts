@@ -50,6 +50,11 @@ kotlin {
             implementation(libs.datetime)
             implementation(libs.navigation.compose)
             implementation(libs.material.icons.core)
+
+        }
+        wasmJsMain.dependencies {
+
+            implementation(npm("@js-joda/timezone", "2.25.1"))
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)

@@ -41,16 +41,12 @@ fun ProgressBarScreen(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
 
-        // ==========================================
-        // 1. LINEAR DETERMINATE INDICATOR
-        // ==========================================
         Text("1. Linear Determinate", style = MaterialTheme.typography.titleMedium)
 
         var currentProgress by remember { mutableFloatStateOf(0f) }
         var linearLoading by remember { mutableStateOf(false) }
         val scope = rememberCoroutineScope()
 
-        // ДОДАНО: Анімація для плавного заповнення шкали (щоб не було "ривків" кожні 100мс)
         val animatedProgress by animateFloatAsState(
             targetValue = currentProgress,
             label = "linear_progress_animation"
@@ -66,7 +62,7 @@ fun ProgressBarScreen(
                     linearLoading = true
                     onProgressAction("Linear Progress Started")
                     scope.launch {
-                        currentProgress = 0f // Скидаємо прогрес перед новим запуском
+                        currentProgress = 0f
                         loadProgress { progress ->
                             currentProgress = progress
                         }
@@ -80,7 +76,6 @@ fun ProgressBarScreen(
 
             if (linearLoading) {
                 LinearProgressIndicator(
-                    // Використовуємо анімоване значення замість сирого currentProgress
                     progress = { animatedProgress },
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -88,9 +83,6 @@ fun ProgressBarScreen(
         }
 
 
-        // ==========================================
-        // 2. CIRCULAR INDETERMINATE INDICATOR
-        // ==========================================
         Text("2. Circular Indeterminate", style = MaterialTheme.typography.titleMedium)
 
         var circularLoading by remember { mutableStateOf(false) }
@@ -113,8 +105,6 @@ fun ProgressBarScreen(
                 CircularProgressIndicator(
                     modifier = Modifier.size(64.dp),
                     color = MaterialTheme.colorScheme.secondary,
-                    // ВИДАЛЕНО: trackColor. Без нього стандартна анімація Material 3
-                    // виглядає набагато природніше і не створює ефекту "зламаного" кола.
                 )
             }
         }
